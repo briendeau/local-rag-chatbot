@@ -42,6 +42,11 @@ def said_yes(verdict):
     # models often add punctuation or extra words: "Yes." and "yes, they do" both count.
     return re.match(r"\W*yes\b", verdict, re.IGNORECASE) is not None
 
+def answer_prompt(passages, question):
+    # number the passages: run together as one block, llama3.2 mixes them up and answers vaguely.
+    numbered = "\n\n".join(f"[{i}] {text}" for i, text in enumerate(passages, start=1))
+    return f"Context:\n{numbered}\n\nQuestion: {question}"
+
 @app.post("/ask")
 def ask(body: Ask):
     q_vec = embed(body.question)
@@ -77,7 +82,7 @@ def ask(body: Ask):
     
     messages = [
             {"role": "system", "content": "Answer in one or two sentences using only words supported by the context. Do not add examples, code, names, or adjectives that are not written in the context."},
-            {"role": "user", "content": context + "\nQuestion: " + body.question},
+            {"role": "user", "content": answer_prompt([item["text"] for item in top_three], body.question)},
         ]
 
     response = client.chat.completions.create(
