@@ -1,24 +1,32 @@
+import re
+from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from a4_betterrag import load_notes, make_chunks, embed, cosine
 from openai import OpenAI
 from fastapi.responses import FileResponse
 
-
-app = FastAPI()
+HERE = Path(__file__).parent
 
 client = OpenAI(
     api_key = "ollama",
     base_url="http://localhost:11434/v1",
 )
 
-notes = load_notes("notes")
-chunks = make_chunks(notes)
-
-# loop through chunks and embed each one and put it next to the chunk.
+# the index: (filename, chunk, vector). filled once, when the server starts.
 notes_vec = []
-for filename, chunk in chunks:
-    notes_vec.append((filename, chunk, embed(chunk)))
+
+@asynccontextmanager
+async def lifespan(app):
+    # runs at startup, not on import, so tests can import this file without Ollama.
+    notes_vec.clear()
+    for filename, chunk in make_chunks(load_notes(HERE / "notes")):
+        notes_vec.append((filename, chunk, embed(chunk)))
+    yield
+
+app = FastAPI(lifespan=lifespan)
 
 class Ask(BaseModel):
     question: str
@@ -26,9 +34,13 @@ class Ask(BaseModel):
 
 @app.get("/")
 def home():
-    return FileResponse("index.html")
+    return FileResponse(HERE / "index.html")
 
 FLOOR = 0.45
+
+def said_yes(verdict):
+    # models often add punctuation or extra words: "Yes." and "yes, they do" both count.
+    return re.match(r"\W*yes\b", verdict, re.IGNORECASE) is not None
 
 @app.post("/ask")
 def ask(body: Ask):
@@ -60,7 +72,7 @@ def ask(body: Ask):
     )
     verdict = (gate.choices[0].message.content or "").strip().lower()
     print("GATE:", repr(verdict))
-    if verdict != "yes":
+    if not said_yes(verdict):
         return {"answer": "DON'T KNOW", "chunks": top_three, "gate": "not_yes"}
     
     messages = [

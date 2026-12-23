@@ -2,7 +2,7 @@
 
 A small retrieval-augmented generation pipeline that runs **entirely on this machine** via [Ollama](https://ollama.com). No cloud API key required.
 
-This repo is a learning build. The lecture scripts under `aLectures/` are the parts I can walk through line by line: HTTP chat, embeddings, cosine search, grounded generation, and file chunking.
+This repo is a learning build. The lecture scripts under `aLectures/` cover HTTP chat, embeddings, cosine search, grounded generation, file chunking, tool calls, and a small web API that cites its sources and refuses when the notes don't cover the question.
 
 Older Gradio / LangChain / Phi-3 prototypes in the tree were UI experiments. They are **not** the source of truth for how this pipeline works.
 
@@ -12,12 +12,13 @@ Older Gradio / LangChain / Phi-3 prototypes in the tree were UI experiments. The
 notes/*.txt
     → chunk (sliding window)
     → embed with nomic-embed-text
-    → cosine-rank against the question
-    → stuff top chunks into a prompt
-    → llama3.2 answers only from that context
+    → cosine-rank against the question, keep the top 3
+    → refuse if nothing scores 0.45 or higher        (gate: below_floor)
+    → ask llama3.2 whether the notes hold the answer (gate: not_yes)
+    → llama3.2 answers only from that context        (gate: yes)
 ```
 
-If the notes do not contain the answer, the model is instructed to reply `DON'T KNOW`.
+The API returns the answer, the passages it used with their file names, and which gate decided. A refusal is always exactly `DON'T KNOW`.
 
 ## Stack
 
@@ -38,6 +39,14 @@ aLectures/
   a2_search.py        # embed notes, rank by cosine
   a3_rag.py           # search + grounded generate (hardcoded notes)
   a4_betterrag.py     # same as A3, notes loaded from files and chunked
+  a5_tools.py         # one tool call
+  a6_agent.py         # tool loop, capped at 3 calls
+  a7_api.py           # web API and page: floor, gate, answer, sources
+  a8_eval.txt         # 10 questions checked by hand
+  index.html          # the page served at /
+  evals/
+    questions.jsonl   # 10 questions with expected gate and answer
+  tests/              # run without Ollama
   notes/
     json.txt
     ollama.txt
@@ -55,14 +64,26 @@ ollama pull nomic-embed-text
 python -m venv .venv
 # Windows:
 .\.venv\Scripts\activate
-pip install openai
+pip install -r aLectures/requirements.txt
 
 # 3. Run from aLectures so the notes/ folder resolves
 cd aLectures
 python a1_chat.py
 python a2_search.py
 python a4_betterrag.py
+
+# 4. Web app, then open http://127.0.0.1:8000
+uvicorn a7_api:app
 ```
+
+## Tests
+
+```bash
+cd aLectures
+python -m pytest
+```
+
+The model calls are faked, so the tests don't need Ollama.
 
 The OpenAI client uses a dummy key and a local base URL:
 
