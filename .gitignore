@@ -1,0 +1,9 @@
+chroma_db/
+docs/
+__pycache__/
+*.pyc
+.env
+.venv/
+.pytest_cache/
+.gradio/
+chat_history.db

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="A private knowledge assistant that helps people find answers in their business documents and internal notes.">
+  <title>Index — Answers from your business knowledge</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #142033;
+      --muted: #66748a;
+      --line: #e3e9f1;
+      --accent: #315de8;
+      --accent-dark: #2448c6;
+      --accent-soft: #edf2ff;
+      --teal: #148574;
+      --teal-soft: #e8f7f3;
+      --warning: #a44b35;
+      --shadow: 0 18px 50px rgba(29, 48, 83, .08), 0 2px 8px rgba(29, 48, 83, .04);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(49, 93, 232, .055), transparent 34rem),
+        var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(49, 93, 232, .28);
+      outline-offset: 3px;
+    }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 0 22px;
+      border-bottom: 1px solid rgba(221, 229, 240, .9);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; text-decoration: none; }
+    .brand-mark {
+      flex: 0 0 auto;
+      width: 37px; height: 37px; border-radius: 12px;
+      display: grid; place-items: center;
+      color: white; background: var(--accent);
+      box-shadow: 0 5px 12px rgba(49, 93, 232, .2);
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .brand-lockup { display: flex; align-items: baseline; gap: 11px; min-width: 0; }
+    .brand-name { display: block; flex: 0 0 auto; font-size: 17px; font-weight: 780; letter-spacing: -.045em; }
+    .brand-caption { display: block; min-width: 0; margin: 0; padding-left: 11px; border-left: 1px solid #dce3ee; color: var(--muted); font-size: 9px; line-height: 1.5; font-weight: 750; letter-spacing: .115em; text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .nav a { text-decoration: none; transition: color .15s ease; }
+    .nav a:hover { color: var(--accent); }
+    .nav-cta { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink) !important; background: white; }
+
+    .hero { padding: 43px 0 26px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin: 0 0 15px;
+      color: var(--accent); font-size: 11px; line-height: 1;
+      font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px var(--teal-soft); }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(34px, 5vw, 53px); letter-spacing: -.055em; line-height: 1.06; font-weight: 770; }
+    .hero-copy { max-width: 670px; margin: 15px 0 0; color: var(--muted); font-size: 16px; line-height: 1.72; }
+    .hero-copy strong { color: #35445a; font-weight: 650; }
+
+    .demo {
+      overflow: hidden;
+      border: 1px solid #dfe6f0;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .demo-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 20px 25px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(100deg, #fff, #fbfcff);
+    }
+    .demo-title-wrap { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .demo-icon { flex: 0 0 auto; width: 43px; height: 43px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); border-radius: 13px; }
+    .demo-icon svg { width: 22px; height: 22px; }
+    .demo-title { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
+    .demo-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .demo-status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; white-space: nowrap; border: 1px solid #dcefe9; border-radius: 999px; color: #247565; background: #f4fbf8; font-size: 11px; font-weight: 750; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+    .demo-body { padding: 27px 27px 25px; }
+    .field-label { display: block; margin: 0 0 9px; color: #35445a; font-size: 12px; font-weight: 750; }
+    .ask-form { display: flex; align-items: stretch; gap: 10px; }
+    .input-wrap { position: relative; flex: 1; min-width: 0; }
+    .search-icon { position: absolute; left: 15px; top: 50%; width: 18px; height: 18px; color: #8591a3; transform: translateY(-50%); pointer-events: none; }
+    .ask-input {
+      width: 100%; min-height: 54px; padding: 14px 15px 14px 44px;
+      border: 1px solid #d9e1ed; border-radius: 12px;
+      color: var(--ink); background: #fff; font-size: 14px;
+      box-shadow: inset 0 1px 2px rgba(20,32,51,.025);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .ask-input::placeholder { color: #929daf; }
+    .ask-input:focus { border-color: #8da6ff; outline: none; box-shadow: 0 0 0 4px rgba(49,93,232,.09); }
+    .ask-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      flex: 0 0 auto; min-width: 144px; min-height: 54px; padding: 0 18px;
+      border: 0; border-radius: 12px; color: #fff; background: var(--accent);
+      font-size: 13px; font-weight: 750; cursor: pointer;
+      box-shadow: 0 5px 12px rgba(49,93,232,.16);
+      transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+    }
+    .ask-button:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 8px 16px rgba(49,93,232,.2); }
+    .ask-button:disabled { opacity: .75; cursor: wait; }
+    .ask-button svg { width: 16px; height: 16px; }
+    .try-row { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .try-row svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; color: var(--teal); }
+
+    .results { margin-top: 24px; }
+    .result-card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .result-head { display: flex; align-items: center; gap: 9px; padding: 15px 18px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .result-head-icon { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
+    .result-head-icon svg { width: 15px; height: 15px; }
+    .result-head strong { font-size: 12px; font-weight: 800; }
+    .result-head .result-meta { margin-left: auto; color: var(--muted); font-size: 11px; }
+    .answer-content { padding: 19px 20px 21px; font-size: 15px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .answer-content.miss { color: var(--warning); }
+    .answer-content.error { color: var(--warning); }
+    .sources-wrap { border-top: 1px solid var(--line); padding: 16px 18px 4px; background: #fbfcfe; }
+    .sources-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .sources-title strong { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .sources-title span { color: var(--muted); font-size: 11px; }
+    .source-item { margin: 0 0 10px; padding: 12px 13px; border: 1px solid #e7ecf4; border-radius: 10px; background: white; color: #4b596e; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty-state { display: flex; align-items: flex-start; gap: 12px; margin-top: 19px; padding: 15px 16px; border: 1px dashed #dce4ef; border-radius: 12px; background: #fafcff; }
+    .empty-state svg { flex: 0 0 auto; width: 19px; height: 19px; color: #8090a7; margin-top: 1px; }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .empty-state strong { color: #3e4d63; }
+    .privacy-note { display: flex; gap: 8px; align-items: flex-start; max-width: 940px; margin: 15px auto 0; padding: 0 4px; color: #7c899b; font-size: 10.5px; line-height: 1.55; }
+    .privacy-note svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; }
+
+    .value-section { padding: 61px 0 64px; }
+    .section-heading { max-width: 650px; margin-bottom: 26px; }
+    .section-kicker { margin: 0 0 10px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(25px, 3vw, 34px); line-height: 1.18; letter-spacing: -.045em; font-weight: 760; }
+    .section-intro { margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .value-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .value-card { min-height: 228px; padding: 23px 22px 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.82); }
+    .value-icon { display: grid; place-items: center; width: 39px; height: 39px; margin-bottom: 18px; border-radius: 12px; color: var(--accent); background: var(--accent-soft); }
+    .value-card:nth-child(2) .value-icon { color: #15806f; background: var(--teal-soft); }
+    .value-card:nth-child(3) .value-icon { color: #8856b8; background: #f3edfb; }
+    .value-icon svg { width: 20px; height: 20px; }
+    .value-card h3 { margin: 0 0 9px; font-size: 15px; letter-spacing: -.025em; }
+    .value-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.75; }
+    .value-card .mini-label { display: inline-block; margin-top: 15px; color: #748197; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .upgrade-strip { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.55fr); gap: 28px; align-items: start; margin-top: 16px; padding: 25px; border: 1px solid #dce5f7; border-radius: 16px; background: linear-gradient(110deg, #f0f4ff, #f9fbff 65%); }
+    .upgrade-strip h3 { margin: 0 0 9px; font-size: 16px; letter-spacing: -.025em; }
+    .upgrade-strip p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+    .offer-kicker { margin: 0 0 9px !important; color: var(--accent) !important; font-size: 10px !important; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .scope-note { margin-top: 15px; padding: 12px 13px; border: 1px solid #dce5f7; border-radius: 10px; background: rgba(255,255,255,.7); color: #58677d; font-size: 11px; line-height: 1.65; }
+    .scope-note strong { color: #34445c; }
+    .future-work { padding-left: 24px; border-left: 1px solid #d9e2f2; }
+    .future-intro { margin-bottom: 15px !important; }
+    .upgrade-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin: 0; padding: 0; list-style: none; }
+    .upgrade-list li { display: flex; align-items: flex-start; gap: 8px; color: #4c5b72; font-size: 11.5px; line-height: 1.65; }
+    .upgrade-list svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; color: var(--accent); }
+    .closing-note { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0 28px; border-top: 1px solid var(--line); color: #8692a3; font-size: 11px; line-height: 1.6; }
+    .closing-note strong { color: #5b687c; font-weight: 700; }
+
+    .source-label {
+      margin-bottom: 4px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .source-text { white-space: pre-wrap; }
+
+    [hidden] { display: none !important; }
+    .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 620px); }
+      .topbar { padding: 17px 0; gap: 12px; }
+      .brand { gap: 9px; }
+      .brand-lockup { flex-direction: column; align-items: flex-start; gap: 1px; }
+      .brand-caption { border-left: 0; padding-left: 0; font-size: 8px; letter-spacing: .08em; }
+      .brand-name { font-size: 16px; }
+      .nav { gap: 10px; }
+      .nav-cta { padding: 9px 10px; font-size: 11px; }
+      .nav a:not(.nav-cta) { display: none; }
+      .hero { padding: 34px 0 22px; }
+      .hero-copy { font-size: 14px; }
+      .demo-top { align-items: flex-start; padding: 17px; }
+      .demo-status { margin-top: 3px; font-size: 10px; }
+      .demo-body { padding: 20px 17px; }
+      .ask-form { flex-direction: column; }
+      .ask-button { width: 100%; min-height: 49px; }
+      .ask-input { min-height: 50px; }
+      .value-section { padding: 47px 0 45px; }
+      .value-grid { grid-template-columns: 1fr; gap: 10px; }
+      .value-card { min-height: 0; padding: 19px; }
+      .value-icon { margin-bottom: 13px; }
+      .upgrade-strip { grid-template-columns: 1fr; gap: 21px; padding: 20px; }
+      .future-work { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid #d9e2f2; }
+      .closing-note { flex-direction: column; gap: 4px; }
+    }
+    @media (max-width: 420px) {
+      .demo-status { max-width: 105px; white-space: normal; line-height: 1.35; }
+      .demo-title { font-size: 14px; }
+      .demo-subtitle { font-size: 11px; }
+      .demo-icon { width: 38px; height: 38px; }
+      .upgrade-list { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Index home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 5.5h12M6 10h12M6 14.5h7M6 19h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 14.5 20 17.5 17 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-lockup"><span class="brand-name">Index</span><span class="brand-caption">AI answers from your documents</span></span>
+      </a>
+      <div class="nav">
+        <a href="#how-it-helps">How it helps</a>
+        <a href="#next-steps" class="nav-cta">Explore capabilities <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> A practical AI knowledge assistant</p>
+        <h1 id="hero-title">Your business knowledge, ready to answer.</h1>
+        <p class="hero-copy"><strong>Index is an AI knowledge assistant for your documents.</strong> It searches the notes loaded into the app, answers questions in plain English, and shows the passages it found so a person can check the evidence—without digging through folders for every repeat question.</p>
+      </section>
+
+      <section class="demo" aria-labelledby="demo-heading">
+        <div class="demo-top">
+          <div class="demo-title-wrap">
+            <div class="demo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16H7.5A2.5 2.5 0 0 0 5 21.5v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 5.5v16M9 7h6M9 10.5h6M9 14h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h2 class="demo-title" id="demo-heading">Ask your documents</h2>
+              <p class="demo-subtitle">Ask questions about the reference material configured for this demo.</p>
+            </div>
+          </div>
+          <div class="demo-status"><span class="status-dot" aria-hidden="true"></span> Knowledge demo</div>
+        </div>
+
+        <div class="demo-body">
+          <form class="ask-form" id="ask-form">
+            <div class="input-wrap">
+              <label class="field-label" for="question">What would you like to find out?</label>
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.3 4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input class="ask-input" id="question" name="question" type="text" maxlength="1200" placeholder="Ask about a policy, process, product, or detail…" autocomplete="off" required>
+            </div>
+            <button class="ask-button" id="ask-button" type="submit">
+              <span id="button-label">Find an answer</span>
+              <svg id="button-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="spinner" id="spinner" hidden aria-hidden="true"></span>
+            </button>
+          </form>
+          <div class="try-row">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z" fill="currentColor"/></svg>
+            <span>For the clearest results, ask a specific question that your indexed documents can answer.</span>
+          </div>
+
+          <div class="results" id="results" hidden aria-live="polite">
+            <div class="result-card">
+              <div class="result-head">
+                <span class="result-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.2 17 19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <strong id="result-heading">Answer</strong>
+                <span class="result-meta" id="result-meta">Generated from retrieved notes</span>
+              </div>
+              <div class="answer-content" id="answer"></div>
+              <div class="sources-wrap" id="sources-wrap" hidden>
+                <div class="sources-title"><strong>Reference passages</strong><span id="sources-meta">Context retrieved for this answer</span></div>
+                <div id="sources-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4.5M12 16.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg>
+            <p><strong>What this demo does:</strong> it searches the notes already loaded into the app, passes matching passages to the configured language model, and returns an answer with those passages for review. This page does not currently let visitors upload files, connect business software, or trigger actions. Results still need to be checked for accuracy.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>This prototype is configured for a local app/model setup. Verify the embedding service, hosting, logging, and data-retention settings that will apply to your deployment.</span>
+      </p>
+
+      <section class="value-section" id="how-it-helps" aria-labelledby="value-heading">
+        <div class="section-heading">
+          <p class="section-kicker">The business value</p>
+          <h2 id="value-heading">Less searching. More useful answers.</h2>
+          <p class="section-intro">Index is most useful when people keep searching for information the business has already written down: a return policy, a service procedure, a product detail, an onboarding step, or an answer to a recurring staff question. It helps find the relevant wording; a person can review it before relying on it.</p>
+        </div>
+
+        <div class="value-grid">
+          <article class="value-card">
+            <div class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4 4M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <h3>Spend less time hunting</h3>
+            <p>Ask a direct question instead of searching several folders or asking a colleague where a document lives. The aim is to shorten repetitive information searches—not replace staff judgment.</p>
+            <span class="mini-label">Everyday reference work</span>
+          </article>
+          <article class="value-card">
+            <div class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h10A2.5 2.5 0 0 1 19.5 7v13H7A2.5 2.5 0 0 1 4.5 17.5v-10A3 3 0 0 1 7.5 4.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <h3>See the supporting text</h3>
+            <p>Each response can display the passages the search retrieved. A team member can compare the answer with that text instead of having to trust a chatbot response on its own.</p>
+            <span class="mini-label">Review before relying on it</span>
+          </article>
+          <article class="value-card">
+            <div class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5h16M6.5 16V10m5.5 6V4.5m5.5 11.5v-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.5" cy="8" r="1.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="3.5" r="1.5" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="6.5" r="1.5" stroke="currentColor" stroke-width="1.6"/></svg></div>
+            <h3>Test one practical use first</h3>
+            <p>Start with a small, approved set of reference notes and questions people genuinely ask. Check the answers against known information before deciding whether a larger rollout is worthwhile.</p>
+            <span class="mini-label">Measure before expanding</span>
+          </article>
+        </div>
+
+        <div class="upgrade-strip" id="next-steps">
+          <div>
+            <p class="offer-kicker">A sensible first project</p>
+            <h3>A focused document Q&A pilot.</h3>
+            <p>Start with one small, approved collection of reference material. The work would be to prepare the notes in a format the current app can read, configure the index, and test it with real questions whose answers are already known. The goal is to see whether it finds the right passages reliably enough to be useful.</p>
+            <div class="scope-note"><strong>Current scope:</strong> question-and-answer over the notes loaded into the app. No visitor uploads, user accounts, business-software connections, or automatic actions are included in this prototype.</div>
+          </div>
+          <div class="future-work">
+            <h3>What could be added later</h3>
+            <p class="future-intro">These are separate development projects, not features this demo already has. Each would need to be built and tested before being offered to a customer.</p>
+            <ul class="upgrade-list">
+              <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Read documents directly:</strong> add PDF or Word import so a user can provide those files without manually preparing the text. Each file type needs a tested importer.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Show exact sources:</strong> store document names and, where available, page or section numbers so staff can find and verify the original passage.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Make it available to a team:</strong> host the app on an approved server or internal portal and add sign-in and document permissions. This requires deployment and security work before confidential files are used.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Draft customer-support replies:</strong> connect one specific support inbox, use approved reference material to suggest a reply, and let an employee review it before sending. This requires API integration, permissions, and testing; the current script cannot do it.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="closing-note">
+      <span><strong>Index</strong> · A document-grounded assistant concept for practical business use.</span>
+      <span>Prototype demonstration · Capabilities depend on configuration and validation.</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const form = document.getElementById("ask-form");
+      const input = document.getElementById("question");
+      const button = document.getElementById("ask-button");
+      const buttonLabel = document.getElementById("button-label");
+      const buttonArrow = document.getElementById("button-arrow");
+      const spinner = document.getElementById("spinner");
+      const results = document.getElementById("results");
+      const emptyState = document.getElementById("empty-state");
+      const answerEl = document.getElementById("answer");
+      const resultHeading = document.getElementById("result-heading");
+      const resultMeta = document.getElementById("result-meta");
+      const sourcesWrap = document.getElementById("sources-wrap");
+      const sourcesMeta = document.getElementById("sources-meta");
+      const sourcesList = document.getElementById("sources-list");
+
+      function setLoading(loading) {
+        button.disabled = loading;
+        input.disabled = loading;
+        buttonLabel.textContent = loading ? "Searching…" : "Find an answer";
+        buttonArrow.hidden = loading;
+        spinner.hidden = !loading;
+      }
+
+      function showAnswer(text, kind = "") {
+        answerEl.textContent = text;
+        answerEl.className = "answer-content" + (kind ? " " + kind : "");
+        results.hidden = false;
+        emptyState.hidden = true;
+      }
+
+      function renderSources(chunks) {
+        sourcesList.replaceChildren();
+        const valid = Array.isArray(chunks)
+          ? chunks.filter(item => item && typeof item.text === "string" && item.text.trim())
+          : [];
+        sourcesWrap.hidden = valid.length === 0;
+        for (const chunk of valid) {
+          const item = document.createElement("div");
+          item.className = "source-item";
+
+          const label = document.createElement("div");
+          label.className = "source-label";
+          label.textContent = chunk.source || "note";
+
+          const text = document.createElement("div");
+          text.className = "source-text";
+          text.textContent = chunk.text.trim();
+
+          item.appendChild(label);
+          item.appendChild(text);
+          sourcesList.appendChild(item);
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (!question || button.disabled) return;
+
+        setLoading(true);
+        results.hidden = true;
+        emptyState.hidden = true;
+        sourcesWrap.hidden = true;
+        sourcesList.replaceChildren();
+
+        try {
+          const response = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question })
+          });
+
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            throw new Error("The server returned an unreadable response. Check that the FastAPI app is running correctly.");
+          }
+          if (!response.ok) {
+            const detail = typeof data.detail === "string" ? data.detail : "The server could not answer this request.";
+            throw new Error(detail);
+          }
+
+          const answer = typeof data.answer === "string" && data.answer.trim()
+            ? data.answer.trim()
+            : "No answer was returned. Please try asking in a different way.";
+          const gate = typeof data.gate === "string" ? data.gate : "none";
+          const isMiss = /^don't know\.?$/i.test(answer) || /^i don't know\.?$/i.test(answer);
+          resultHeading.textContent = isMiss ? "Not found in the retrieved context" : "Answer";
+          resultMeta.textContent = "gate: " + gate;
+          sourcesMeta.textContent = "gate: " + gate;
+          showAnswer(answer, isMiss ? "miss" : "");
+          renderSources(data.chunks);
+        } catch (error) {
+          resultHeading.textContent = "Unable to complete the search";
+          resultMeta.textContent = "Check the local app";
+          const message = error instanceof Error ? error.message : "An unexpected error occurred.";
+          showAnswer(message + "\n\nIf this continues, check that the FastAPI server and configured model are running.", "error");
+          renderSources([]);
+        } finally {
+          setLoading(false);
+          input.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

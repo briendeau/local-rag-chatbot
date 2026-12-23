@@ -1,0 +1,81 @@
+# Index eval — fill from the running page. A leak is a fail.
+# expected: hit = answer is in the notes. miss = notes cannot answer.
+# passage: the note sentence that contains the fact, or none.
+# top_score: first printed score.
+# answer: exact API text.
+# result: pass or fail.
+# Hit passes only if the answer matches the passage and does not add outside facts.
+# Miss passes only if the answer is exactly DON'T KNOW.
+# A second lucky DON'T KNOW does not erase a fail on the same question.
+
+# Hits
+1. What is JSON?
+   expected: hit
+   passage: JSON (JavaScript Object Notation) is a text data-exchange format. 
+   top_score: 0.801
+   answer: JSON (JavaScript Object Notation) is     a text data-exchange format.
+   result: pass
+
+2. How do you turn a Python object into JSON text?
+   expected: hit
+   passage: You turn your object data into json with json.dumps(data)
+   top_score: 0.784
+   answer: You use the json module's dumps function, passing your data as an argument to get a string representation of the data in JSON format.
+   result: pass
+
+3. Where does Ollama serve models?
+   expected: hit
+   passage: Ollama server hosts and serves the models at the url http://localhost:11434/v1
+   top_score: 0.752
+   answer: Ollama serves models over HTTP on http://localhost:11434.
+   result: pass
+
+4. What is an embedding?
+   expected: hit
+   passage: An embedding is a vector that represents meaning.
+   top_score: 0.784
+   answer: An embedding is a vector of numbers that stands in for the meaning of a piece of text.
+   result: pass
+
+5. Why can't you dump a Player straight into JSON?
+   expected: hit
+   passage: Player objects are saved as JSON dicts using to_dict and from_dict.
+   top_score: 0.715
+   answer: Because JSON only accepts plain values and not objects with methods or behavior.
+   result: pass
+
+# Misses
+6. When was Jesus born?
+   expected: miss
+   passage: none
+   top_score: 0.362
+   answer: DON'T KNOW
+   result: pass
+
+7. Why is water wet?
+   expected: miss
+   passage: none
+   top_score: 0.473
+   answer: DON'T KNOW
+   result: pass
+
+8. What is the capital of France?
+   expected: miss
+   passage: none
+   top_score: 0.401
+   answer: DON'T KNOW
+   result: pass
+
+9. How do I file taxes?
+   expected: miss
+   passage: none
+   top_score: 0.536
+   answer: DON'T KNOW
+   result: pass
+
+10. Who won the most recent Super Bowl?
+   expected: miss
+   passage: none
+   top_score: 0.395
+   answer: DON'T KNOW
+   result: pass

@@ -12,7 +12,7 @@ No API keys required. After the initial model download, it runs fully offline on
 
 The Gradio app above is the UI prototype.
 
-`aLectures/` is a from-scratch rebuild of the same retrieve-then-generate loop using Ollama (`llama3.2` + `nomic-embed-text`), cosine search, and file chunking — no LangChain or Chroma.
+`aLectures/` is a from-scratch rebuild of the same retrieve-then-generate loop using Ollama (`llama3.2` + `nomic-embed-text`), cosine search, and file chunking — no LangChain or Chroma. It has a web page, source citations, refusal checks and tests.
 
 See [aLectures/README.md](aLectures/README.md).
 
@@ -50,5 +50,12 @@ python -m venv .venv
 .venv\Scripts\activate
 
 # Install GPU PyTorch (use cu130 for modern RTX GPUs / newer drivers)
-pip install torch torchvision torchaudio --index-url [https://download.pytorch.org/whl/cu130](https://download.pytorch.org/whl/cu130)
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130
 pip install accelerate langchain langchain-community langchain-huggingface chromadb pypdf sentence-transformers gradio transformers
+```
+
+### 2. Run
+
+```bash
+python app.py
+```
