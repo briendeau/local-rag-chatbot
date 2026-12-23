@@ -99,9 +99,9 @@ This needs Ollama. It asks each question 3 times, prints every failure, and scor
 |---|---|---|
 | gate | Did it answer when it should, and refuse when it should? | 100% |
 | retrieval | Were the passages holding the answer found? | 100% |
-| answer | Did the answer contain the expected facts? | 75% |
+| answer | Did the answer contain the expected facts? | 88% |
 
-Measured with `llama3.2` in December 2026. Retrieval finds the right passages, so the weak part is how the model words its answers.
+Measured with `llama3.2` in December 2026. Numbering the passages in the prompt raised the answer score from 75% to 88%. One question still fails every time: "What methods does a Player have?" The right passages are found, but the notes never say outright that `to_dict` and `from_dict` are its methods, and the model does not work that out.
 
 These are 10 questions over three short notes, so treat the scores as a baseline. Answers can also change between runs: one question failed all 3 tries in an earlier run and passed in the next three runs.
 

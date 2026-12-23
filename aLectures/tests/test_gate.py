@@ -1,7 +1,7 @@
 from unittest.mock import patch, MagicMock
 import pytest
 
-from a7_api import ask, Ask, said_yes
+from a7_api import answer_prompt, ask, Ask, said_yes
 
 @pytest.fixture(autouse=True)
 def one_note():
@@ -57,3 +57,20 @@ def test_gate_says_yes_returns_answer_and_source():
         "chunks": [{"source": "note.txt", "text": "a fact"}],
         "gate": "yes",
     }
+
+def test_answer_prompt_keeps_passages_apart():
+    assert answer_prompt(["first fact", "second fact"], "why?") == (
+        "Context:\n[1] first fact\n\n[2] second fact\n\nQuestion: why?"
+    )
+
+def test_ask_sends_separated_passages_to_the_model():
+    reply = MagicMock()
+    reply.choices[0].message.content = "yes"
+    with (
+        patch("a7_api.embed", return_value=[0.1]*768),
+        patch("a7_api.cosine", return_value=0.8),
+        patch("a7_api.client.chat.completions.create", return_value=reply) as create,
+    ):
+        ask(Ask(question="why?"))
+    sent = create.call_args.kwargs["messages"][-1]["content"]  # the last call writes the answer
+    assert sent == answer_prompt(["a fact"], "why?")
