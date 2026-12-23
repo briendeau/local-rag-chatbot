@@ -46,6 +46,7 @@ aLectures/
   index.html          # the page served at /
   evals/
     questions.jsonl   # 10 questions with expected gate and answer
+    run_evals.py      # scores the app on those questions
   tests/              # run without Ollama
   notes/
     json.txt
@@ -84,6 +85,25 @@ python -m pytest
 ```
 
 The model calls are faked, so the tests don't need Ollama.
+
+## Evals
+
+```bash
+cd aLectures
+python evals/run_evals.py
+```
+
+This needs Ollama. It asks each question 3 times, prints every failure, and scores three things:
+
+| Score | Question it answers | Result |
+|---|---|---|
+| gate | Did it answer when it should, and refuse when it should? | 100% |
+| retrieval | Were the passages holding the answer found? | 100% |
+| answer | Did the answer contain the expected facts? | 75% |
+
+Measured with `llama3.2` in December 2026. Retrieval finds the right passages, so the weak part is how the model words its answers.
+
+These are 10 questions over three short notes, so treat the scores as a baseline. Answers can also change between runs: one question failed all 3 tries in an earlier run and passed in the next three runs.
 
 The OpenAI client uses a dummy key and a local base URL:
 
