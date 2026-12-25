@@ -1,22 +1,58 @@
-# Local RAG Document Assistant
+# Local RAG, from scratch
 
-Ask questions about your own PDFs. Answers are generated entirely on-device with **Phi-3.5-mini** and grounded in retrieved chunks. Sources (file, page, and preview snippet) print under every reply.
+Ask questions about your own notes and get answers that cite their sources, or `DON'T KNOW` when the notes don't cover it. Runs entirely on your machine with [Ollama](https://ollama.com). No LangChain, no vector database, no API key.
 
-No API keys required. After the initial model download, it runs fully offline on an NVIDIA GPU.
+```
+question -> embed -> cosine-rank the note chunks, keep the top 3
+         -> refuse if no chunk scores 0.45 or higher
+         -> refuse if the model says the notes don't hold the answer
+         -> answer from those chunks, and return them as sources
+```
 
-![Demo](https://github.com/user-attachments/assets/c6be59f9-d6c1-4c0c-8cff-2e11c973277b)
+- **Measured, not assumed.** 30 test questions, 12 of them unanswerable, score refusals, retrieval and answers separately.
+- **Tested without a model.** The unit tests fake the model calls, so they run on every push.
+
+## Quick start
+
+Install Ollama and start it, then:
+
+```bash
+ollama pull llama3.2
+ollama pull nomic-embed-text
+
+cd aLectures
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn a7_api:app
+```
+
+On Mac or Linux, activate with `source .venv/bin/activate`. Then open http://127.0.0.1:8000.
+
+To check it, `pytest` runs without Ollama and the evals need it running:
+
+```bash
+python -m pytest
+python evals/run_evals.py
+```
+
+Design notes, results and the step-by-step scripts are in [aLectures/README.md](aLectures/README.md).
+
+## Limits
+
+- The notes are three short text files, so scores are a baseline, not proof it works on real documents.
+- The index lives in memory and is rebuilt at every start.
+- It runs locally for one user. There is no login or hosted version yet.
 
 ---
 
-## From-scratch rebuild
+## Earlier prototype: PDF chat with Gradio
 
-The Gradio app above is the UI prototype.
+`app.py` came first: PDF upload and chat using LangChain, Chroma and Phi-3.5-mini. It is separate from the version above and needs an NVIDIA GPU.
 
-`aLectures/` is a from-scratch rebuild of the same retrieve-then-generate loop using Ollama (`llama3.2` + `nomic-embed-text`), cosine search, and file chunking — no LangChain or Chroma. It has a web page, source citations, refusal checks and tests.
+![Demo](https://github.com/user-attachments/assets/c6be59f9-d6c1-4c0c-8cff-2e11c973277b)
 
-See [aLectures/README.md](aLectures/README.md).
-
-## How It Works
+### How It Works
 
 1. Upload one or more text-based PDFs in the Gradio UI.
 2. Pages are split into ~800-character chunks (with 150-character overlap).
@@ -29,7 +65,7 @@ See [aLectures/README.md](aLectures/README.md).
 
 ---
 
-## Technical Limitations
+### Technical Limitations
 
 * **Hardware Requirement:** Requires an NVIDIA GPU and a **CUDA build** of PyTorch (CPU wheels will crash on `device_map="cuda"`).
 * **PDF Types:** Supports text-based PDFs only. Scanned or image-only PDFs will index as empty and fail to retrieve.
@@ -39,9 +75,9 @@ See [aLectures/README.md](aLectures/README.md).
 
 ---
 
-## Quick Start
+### Quick Start
 
-### 1. Environment Setup
+#### 1. Environment Setup
 
 ```bash
 python -m venv .venv
@@ -54,7 +90,7 @@ pip install torch torchvision torchaudio --index-url https://download.pytorch.or
 pip install accelerate langchain langchain-community langchain-huggingface chromadb pypdf sentence-transformers gradio transformers
 ```
 
-### 2. Run
+#### 2. Run
 
 ```bash
 python app.py

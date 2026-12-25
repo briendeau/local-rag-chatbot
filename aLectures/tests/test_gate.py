@@ -21,7 +21,7 @@ def test_did_not_say_yes(verdict):
 def test_below_floor_refuses():
     with (
     patch("a7_api.embed", return_value=[0.1]*768), 
-    patch("a7_api.cosine", return_value=0.2),
+    patch("a4_betterrag.cosine", return_value=0.2),
     ):
         body = Ask(question="anything")
         result = ask(body)
@@ -34,7 +34,7 @@ def test_gate_says_no():
     mock_response.choices[0].message.content = "no"
     with (
         patch("a7_api.embed", return_value=[0.1]*768),
-        patch("a7_api.cosine", return_value=0.8),
+        patch("a4_betterrag.cosine", return_value=0.8),
         patch("a7_api.client.chat.completions.create", return_value = mock_response)
         ):
             body = Ask(question="anything")
@@ -48,7 +48,7 @@ def test_gate_says_yes_returns_answer_and_source():
     answer.choices[0].message.content = "a fact"
     with (
         patch("a7_api.embed", return_value=[0.1]*768),
-        patch("a7_api.cosine", return_value=0.8),
+        patch("a4_betterrag.cosine", return_value=0.8),
         patch("a7_api.client.chat.completions.create", side_effect=[gate, answer]),
     ):
         result = ask(Ask(question="anything"))
@@ -68,7 +68,7 @@ def test_ask_sends_separated_passages_to_the_model():
     reply.choices[0].message.content = "yes"
     with (
         patch("a7_api.embed", return_value=[0.1]*768),
-        patch("a7_api.cosine", return_value=0.8),
+        patch("a4_betterrag.cosine", return_value=0.8),
         patch("a7_api.client.chat.completions.create", return_value=reply) as create,
     ):
         ask(Ask(question="why?"))

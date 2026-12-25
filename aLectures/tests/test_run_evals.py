@@ -1,6 +1,10 @@
+from unittest.mock import patch
+
 import pytest
 
-from run_evals import HERE, has_all, load_questions, score
+import a7_api
+from a4_betterrag import load_notes, make_chunks
+from run_evals import HERE, compare_floors, evaluate, has_all, load_questions, score
 
 ANSWERABLE = {
     "expected_gate": "yes",
@@ -48,3 +52,36 @@ def test_every_question_is_complete():
     for q in questions:
         assert q["expected_gate"] in ("yes", "no")
         assert bool(q["expected_answer_contains"]) == (q["expected_gate"] == "yes")
+
+
+def test_supporting_passages_exist_in_a_single_chunk():
+    # a typo in a passage, or one cut in half by chunking, would look like a retrieval failure
+    chunks = [text for _, text in make_chunks(load_notes(HERE.parent / "notes"))]
+    for q in load_questions(HERE / "questions.jsonl"):
+        for passage in q["supporting_passages"]:
+            assert any(has_all([passage], chunk) for chunk in chunks), (q["id"], passage)
+
+
+def test_evaluate_splits_answered_and_refused():
+    questions = [dict(ANSWERABLE, question="a"), dict(UNANSWERABLE, question="b")]
+    # answers both: right for the first, wrong for the second
+    r = reply("yes", "Port 11434.", "Ollama listens on port 11434.")
+    with patch("run_evals.ask", return_value=r):
+        totals, failures = evaluate(None, questions, runs=2)
+    assert totals["answered"] == [True, True]
+    assert totals["refused"] == [False, False]
+    assert len(failures) == 2
+
+
+def test_compare_floors_uses_each_floor_then_restores_it(capsys):
+    seen, before = [], a7_api.FLOOR
+
+    def fake_ask(client, question):
+        seen.append(a7_api.FLOOR)
+        return reply("below_floor")
+
+    with patch("run_evals.ask", fake_ask):
+        compare_floors(None, [dict(UNANSWERABLE, question="b")], 1, [0.5, 0.6])
+    assert seen == [0.5, 0.6]
+    assert a7_api.FLOOR == before
+    assert "| 0.6 | n/a | 100% | n/a | n/a |" in capsys.readouterr().out
