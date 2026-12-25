@@ -4,7 +4,7 @@ A small retrieval-augmented generation pipeline that runs **entirely on this mac
 
 This repo is a learning build. The lecture scripts under `aLectures/` cover HTTP chat, embeddings, cosine search, grounded generation, file chunking, tool calls, and a small web API that cites its sources and refuses when the notes don't cover the question.
 
-Older Gradio / LangChain / Phi-3 prototypes in the tree were UI experiments. They are **not** the source of truth for how this pipeline works.
+The Gradio / LangChain / Phi-3.5 app in the repo root is an earlier prototype and works differently.
 
 ## What it does
 
@@ -45,7 +45,7 @@ aLectures/
   a8_eval.txt         # 10 questions checked by hand
   index.html          # the page served at /
   evals/
-    questions.jsonl   # 10 questions with expected gate and answer
+    questions.jsonl   # 30 questions with expected gate and answer
     run_evals.py      # scores the app on those questions
   tests/              # run without Ollama
   notes/
@@ -93,7 +93,9 @@ cd aLectures
 python evals/run_evals.py
 ```
 
-This needs Ollama. It asks each question 3 times, prints every failure, and scores three things:
+This needs Ollama. It asks each question 3 times, prints every failure, and scores three things. The gate score is also split into `answered` (answers when it should) and `refused` (refuses when it should).
+
+These results are from the first 10 questions:
 
 | Score | Question it answers | Result |
 |---|---|---|
@@ -103,7 +105,13 @@ This needs Ollama. It asks each question 3 times, prints every failure, and scor
 
 Measured with `llama3.2` in December 2026. Numbering the passages in the prompt raised the answer score from 75% to 88%. One question still fails every time: "What methods does a Player have?" The right passages are found, but the notes never say outright that `to_dict` and `from_dict` are its methods, and the model does not work that out.
 
-These are 10 questions over three short notes, so treat the scores as a baseline. Answers can also change between runs: one question failed all 3 tries in an earlier run and passed in the next three runs.
+The set has since grown to 30 questions, 12 of them unanswerable and most of those near misses on the same topics. **The 30-question set has not been scored yet.** To score it and compare score cutoffs:
+
+```bash
+python evals/run_evals.py --floors 0.45 0.55 0.65
+```
+
+It covers only three short notes, so treat the scores as a baseline. Answers can also change between runs: one question failed all 3 tries in an earlier run and passed in the next three runs.
 
 The OpenAI client uses a dummy key and a local base URL:
 

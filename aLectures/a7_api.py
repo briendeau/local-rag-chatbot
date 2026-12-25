@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from pydantic import BaseModel
-from a4_betterrag import load_notes, make_chunks, embed, cosine
+from a4_betterrag import load_notes, make_chunks, build_index, rank, embed
 from openai import OpenAI
 from fastapi.responses import FileResponse
 
@@ -22,8 +22,7 @@ notes_vec = []
 async def lifespan(app):
     # runs at startup, not on import, so tests can import this file without Ollama.
     notes_vec.clear()
-    for filename, chunk in make_chunks(load_notes(HERE / "notes")):
-        notes_vec.append((filename, chunk, embed(chunk)))
+    notes_vec.extend(build_index(make_chunks(load_notes(HERE / "notes"))))
     yield
 
 app = FastAPI(lifespan=lifespan)
@@ -50,15 +49,8 @@ def answer_prompt(passages, question):
 @app.post("/ask")
 def ask(body: Ask):
     q_vec = embed(body.question)
-    # scoring happens inside ask because we compare q_vec score against the chunk score
-    scores = []
-    for filename, chunk, vec in notes_vec:
-        score = cosine(q_vec, vec)
-        scores.append((score, filename, chunk))
-
-    # sort reverse return top 3
-    scores.sort(reverse=True)
-    top_three = [{"source": filename, "text": chunk} for score, filename, chunk in scores[:3] if score >= FLOOR]
+    scores = rank(q_vec, notes_vec)
+    top_three = [{"source": filename, "text": chunk} for score, filename, chunk in scores if score >= FLOOR]
     print(round(scores[0][0], 3) if scores else None)
     print(top_three)
 
